@@ -1,0 +1,26 @@
+{% extends 'restaurant_app/base.html' %}
+{% block title %}Create Account | TableCraft Dining{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="card auth-card">
+    <h1>Create Guest Account</h1>
+    <p class="lead">Save your contact profile and dietary preferences for faster booking.</p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% for field in form %}
+          <div class="field {% if field.name == 'email' %}full{% endif %} {% if field.errors %}has-error{% endif %}">
+            {{ field.label_tag }}
+            {{ field }}
+            {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      <button type="submit" class="button full-width">Create Account</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}

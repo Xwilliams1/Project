@@ -1,27 +1,152 @@
 {% extends 'restaurant_app/base.html' %}
-{% block title %}Book a table{% endblock %}
+{% load static %}
+{% block title %}Book a Table | TableCraft Dining{% endblock %}
+
 {% block content %}
-<h1>Book a table</h1>
+<div class="booking-layout">
+  <div class="card booking-card">
+    <h1>Reserve Your Table</h1>
+    {% if not user.is_authenticated %}
+      <p class="lead">Have an account? <a href="{% url 'login' %}?next={% url 'book' %}">Sign in</a> to pre-fill your details, or continue as a guest below.</p>
+    {% endif %}
 
-{# Errors for the whole booking, e.g. "closed at this time" #}
-{% if form.non_field_errors %}
-  <div class="alert">
-    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
-  </div>
-{% endif %}
-
-<form method="post" class="booking-form">
-  {% csrf_token %}
-  <div class="form-grid">
-    {% for field in form %}
-      <div class="field {% if field.errors %}has-error{% endif %}
-                  {% if field.name == 'customer_notes' or field.name == 'marketing_consent' %}full{% endif %}">
-        {{ field.label_tag }}
-        {{ field }}
-        {% for error in field.errors %}<span class="error">{{ error }}</span>{% endfor %}
+    {% if form.non_field_errors %}
+      <div class="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
       </div>
-    {% endfor %}
+    {% endif %}
+
+    <form method="post" id="bookingForm" class="booking-form">
+      {% csrf_token %}
+
+      <h3 class="form-section-title">1. Date, Time &amp; Party Size</h3>
+      <div class="form-grid">
+        <div class="field full {% if form.restaurant.errors %}has-error{% endif %}">
+          {{ form.restaurant.label_tag }}
+          {{ form.restaurant }}
+          {% for error in form.restaurant.errors %}<span class="error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="field {% if form.booking_date.errors %}has-error{% endif %}">
+          {{ form.booking_date.label_tag }}
+          {{ form.booking_date }}
+          {% for error in form.booking_date.errors %}<span class="error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="field {% if form.booking_time.errors %}has-error{% endif %}">
+          {{ form.booking_time.label_tag }}
+          {{ form.booking_time }}
+          {% for error in form.booking_time.errors %}<span class="error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="field {% if form.guest_count.errors %}has-error{% endif %}">
+          {{ form.guest_count.label_tag }}
+          {{ form.guest_count }}
+          {% for error in form.guest_count.errors %}<span class="error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="field">
+          <label for="id_occasion">Special Occasion</label>
+          <div class="occasion-pills" id="occasionPills">
+            <button type="button" class="pill active" data-val="">None</button>
+            <button type="button" class="pill" data-val="Birthday">Birthday</button>
+            <button type="button" class="pill" data-val="Anniversary">Anniversary</button>
+            <button type="button" class="pill" data-val="Business">Business</button>
+            <button type="button" class="pill" data-val="Celebration">Celebration</button>
+          </div>
+          <div class="hidden-select">{{ form.occasion }}</div>
+        </div>
+      </div>
+
+      <h3 class="form-section-title">2. Allergies &amp; Dietary Safety</h3>
+      <div class="allergy-box">
+        <label class="toggle-none">
+          {{ form.no_allergies }}
+          <span><strong>None</strong> &mdash; No allergies or dietary restrictions apply</span>
+        </label>
+
+        <div id="allergyDetailsPanel" class="allergy-details">
+          <p class="muted small">Select all that apply so our kitchen can prepare safely:</p>
+          <div class="checkbox-grid">
+            {% for checkbox in form.allergies %}
+              <label class="chip-checkbox">
+                {{ checkbox.tag }}
+                <span>{{ checkbox.choice_label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          <div class="form-grid" style="margin-top: 12px;">
+            <div class="field">
+              {{ form.other_allergy.label_tag }}
+              {{ form.other_allergy }}
+            </div>
+            <div class="field">
+              {{ form.allergy_severity.label_tag }}
+              {{ form.allergy_severity }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="form-section-title">3. Guest Details</h3>
+      <div class="form-grid">
+        <div class="field {% if form.first_name.errors %}has-error{% endif %}">
+          {{ form.first_name.label_tag }}
+          {{ form.first_name }}
+          {% for error in form.first_name.errors %}<span class="error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="field {% if form.last_name.errors %}has-error{% endif %}">
+          {{ form.last_name.label_tag }}
+          {{ form.last_name }}
+          {% for error in form.last_name.errors %}<span class="error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="field {% if form.email.errors %}has-error{% endif %}">
+          {{ form.email.label_tag }}
+          {{ form.email }}
+          {% for error in form.email.errors %}<span class="error">{{ error }}</span>{% endfor %}
+        </div>
+
+        <div class="field {% if form.phone.errors %}has-error{% endif %}">
+          {{ form.phone.label_tag }}
+          {{ form.phone }}
+        </div>
+
+        <div class="field full">
+          {{ form.customer_notes.label_tag }}
+          {{ form.customer_notes }}
+        </div>
+
+        <div class="field full">
+          <label class="checkbox-inline">
+            {{ form.marketing_consent }}
+            <span>{{ form.marketing_consent.label }}</span>
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" class="button full-width">Confirm Reservation</button>
+    </form>
   </div>
-  <button type="submit" class="button">Confirm booking</button>
-</form>
+
+  {% if past_bookings %}
+  <aside class="card sidebar-card">
+    <h3>Your Recent Bookings</h3>
+    <ul class="booking-history">
+      {% for b in past_bookings %}
+        <li>
+          <strong>{{ b.restaurant.restaurant_name }}</strong><br>
+          <span>{{ b.booking_date|date:"M j, Y" }} at {{ b.booking_time|time:"g:i A" }} ({{ b.guest_count }} guests)</span><br>
+          <span class="status-tag status-{{ b.status|lower }}">{{ b.get_status_display }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'restaurant_app/js/booking.js' %}"></script>
 {% endblock %}

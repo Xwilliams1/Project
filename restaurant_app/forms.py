@@ -1,16 +1,33 @@
 from django import forms
+from django.contrib.auth.models import User
 from django.utils import timezone
-
 from .models import Restaurant
 
 
-class BookingForm(forms.Form):
-    """
-    Guest-facing reservation form (proposal deliverable 1).
-    A plain Form (not ModelForm) because it collects data for TWO models,
-    Customer and Booking. site_views.book() saves both.
-    """
+class CustomerRegistrationForm(forms.Form):
+    first_name = forms.CharField(max_length=100, label='First name')
+    last_name = forms.CharField(max_length=100, label='Last name')
+    email = forms.EmailField(label='Email')
+    phone = forms.CharField(max_length=20, required=False, label='Phone')
+    password = forms.CharField(widget=forms.PasswordInput, label='Password')
+    confirm_password = forms.CharField(widget=forms.PasswordInput, label='Confirm password')
 
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip().lower()
+        if User.objects.filter(username__iexact=email).exists():
+            raise forms.ValidationError('An account with this email already exists.')
+        return email
+
+    def clean(self):
+        cleaned = super().clean()
+        p1 = cleaned.get('password')
+        p2 = cleaned.get('confirm_password')
+        if p1 and p2 and p1 != p2:
+            self.add_error('confirm_password', 'Passwords do not match.')
+        return cleaned
+
+
+class BookingForm(forms.Form):
     OCCASION_CHOICES = [
         ('', 'None'),
         ('Birthday', 'Birthday'),
@@ -20,7 +37,22 @@ class BookingForm(forms.Form):
         ('Other', 'Other'),
     ]
 
-    # --- Booking details ---
+    ALLERGY_CHOICES = [
+        ('Peanuts', 'Peanuts'),
+        ('Tree Nuts', 'Tree Nuts'),
+        ('Shellfish', 'Shellfish'),
+        ('Dairy', 'Dairy'),
+        ('Gluten', 'Gluten'),
+        ('Eggs', 'Eggs'),
+        ('Soy', 'Soy'),
+    ]
+
+    SEVERITY_CHOICES = [
+        ('Low', 'Mild / Intolerance'),
+        ('Medium', 'Moderate'),
+        ('High', 'Severe / Anaphylactic'),
+    ]
+
     restaurant = forms.ModelChoiceField(
         queryset=Restaurant.objects.all().order_by('restaurant_name'),
         empty_label='Select a location', label='Location')
@@ -28,16 +60,27 @@ class BookingForm(forms.Form):
         label='Date', widget=forms.DateInput(attrs={'type': 'date'}))
     booking_time = forms.TimeField(
         label='Time', widget=forms.TimeInput(attrs={'type': 'time'}))
-    # Larger parties should phone the restaurant (adjust as needed).
     guest_count = forms.IntegerField(
-        label='Number of guests', min_value=1, max_value=20)
+        label='Number of guests', min_value=1, max_value=20, initial=2)
+
     occasion = forms.ChoiceField(
         choices=OCCASION_CHOICES, required=False, label='Occasion')
+
+    no_allergies = forms.BooleanField(
+        required=False, initial=True, label='None (No known allergies)')
+    allergies = forms.MultipleChoiceField(
+        choices=ALLERGY_CHOICES, required=False,
+        widget=forms.CheckboxSelectMultiple, label='Common allergies')
+    other_allergy = forms.CharField(
+        max_length=100, required=False, label='Other allergy (optional)',
+        widget=forms.TextInput(attrs={'placeholder': 'e.g. Sesame, Kiwi'}))
+    allergy_severity = forms.ChoiceField(
+        choices=SEVERITY_CHOICES, required=False, initial='Medium', label='Severity')
+
     customer_notes = forms.CharField(
         required=False, label='Special requests',
-        widget=forms.Textarea(attrs={'rows': 3}))
+        widget=forms.Textarea(attrs={'rows': 3, 'placeholder': 'Window seat, high chair, dietary details...'}))
 
-    # --- Contact details ---
     first_name = forms.CharField(max_length=100, label='First name')
     last_name = forms.CharField(max_length=100, label='Last name')
     email = forms.EmailField(label='Email')
@@ -48,11 +91,9 @@ class BookingForm(forms.Form):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Browsers grey out past dates in the date picker.
         self.fields['booking_date'].widget.attrs['min'] = timezone.localdate().isoformat()
 
     def clean_booking_date(self):
-        """Server-side check (the browser 'min' can be bypassed)."""
         date = self.cleaned_data['booking_date']
         if date < timezone.localdate():
             raise forms.ValidationError('Please choose a date today or later.')

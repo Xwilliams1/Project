@@ -6,7 +6,13 @@ from pathlib import Path
 # =====================================================================
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-custom-mvp-platform-secret-key-cs360'
+import os
+_env=BASE_DIR/".env"
+if _env.exists():
+ for _l in _env.read_text().splitlines():
+  if _l.strip() and not _l.strip().startswith("#") and "=" in _l:
+   _k,_v=_l.split("=",1); os.environ.setdefault(_k.strip(),_v.strip())
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-fallback')
 
 DEBUG = True
 
@@ -63,11 +69,11 @@ WSGI_APPLICATION = 'core_platform.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'restaurant_saas',       # Maps to your custom PostgreSQL cluster database
-        'USER': 'postgres',              # Your verified database master user
-        'PASSWORD': 'password',          # The database access password we set
-        'HOST': '127.0.0.1',             # Local loopback machine network point
-        'PORT': '5432',                  # Standard Postgres port
+        'NAME': os.environ.get('DB_NAME', 'restaurant_saas'),
+        'USER': os.environ.get('DB_USER', 'postgres'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', 'password'),
+        'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
+        'PORT': os.environ.get('DB_PORT', '5432'),
     }
 }
 

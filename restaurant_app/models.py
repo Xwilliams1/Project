@@ -1,3 +1,4 @@
+from django.contrib.auth.models import User
 from datetime import datetime, time, timedelta
 
 from django.db import models
@@ -176,8 +177,13 @@ class EmployeeRestaurant(models.Model):
 class Customer(models.Model):
     """
     Guest profile used for bookings and CRM.
-    CHANGED: added marketing_consent (proposal deliverable 3).
+    CHANGED: added marketing_consent (proposal deliverable 3) and optional
+    user link for signed-in guest accounts.
     """
+    user = models.OneToOneField(
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='customer_profile'
+    )
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
@@ -193,7 +199,6 @@ class Customer(models.Model):
 
     def __str__(self):
         return f"{self.first_name} {self.last_name}"
-
 
 # =====================================================================
 # 8. ALLERGIES (Guest Safety Records)

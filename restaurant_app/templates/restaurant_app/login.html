@@ -1,0 +1,29 @@
+{% extends 'restaurant_app/base.html' %}
+{% block title %}Sign In | TableCraft Dining{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+  <div class="card auth-card">
+    <h1>Welcome Back</h1>
+    <p class="lead">Sign in to auto-fill your details, saved allergies, and reservations.</p>
+
+    {% if error %}
+      <div class="alert"><p>{{ error }}</p></div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_email">Email address</label>
+        <input type="email" name="email" id="id_email" required placeholder="you@example.com">
+      </div>
+      <div class="field" style="margin-top: 14px;">
+        <label for="id_password">Password</label>
+        <input type="password" name="password" id="id_password" required placeholder="••••••••">
+      </div>
+      <button type="submit" class="button full-width" style="margin-top: 20px;">Sign In</button>
+    </form>
+
+    <p class="auth-switch">Don't have an account? <a href="{% url 'register' %}">Create one now</a></p>
+  </div>
+</div>
+{% endblock %}

@@ -4,20 +4,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Restaurant Bookings{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'restaurant_app/style.css' %}">
+  <title>{% block title %}TableCraft Dining{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'restaurant_app/style.css' %}?v=3">
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="{% url 'home' %}">Restaurant Bookings</a>
-    <nav>
-      <a href="{% url 'home' %}">Locations</a>
-      <a href="{% url 'book' %}">Book a table</a>
-    </nav>
+    <div class="nav-inner">
+      <a class="brand" href="{% url 'home' %}">TableCraft Dining</a>
+      <nav class="nav-links">
+        <a href="{% url 'home' %}">Locations</a>
+        <a href="{% url 'book' %}">Reserve a Table</a>
+        {% if user.is_authenticated %}
+          <span class="nav-user">Hi, {{ user.first_name|default:user.username }}</span>
+          <a href="{% url 'logout' %}" class="btn-outline">Sign Out</a>
+        {% else %}
+          <a href="{% url 'login' %}">Sign In</a>
+          <a href="{% url 'register' %}" class="btn-nav">Create Account</a>
+        {% endif %}
+      </nav>
+    </div>
   </header>
+
+  {% block hero %}{% endblock %}
+
   <main class="container">
     {% block content %}{% endblock %}
   </main>
-  <footer class="site-footer">CS 360 project &middot; synthetic data only</footer>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 TableCraft Hospitality Group &middot; Brisbane &amp; Surrounds</p>
+  </footer>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

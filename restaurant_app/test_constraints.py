@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import os
 import django
+from datetime import date, time, timedelta
 from django.core.exceptions import ValidationError
 
 # 1. Initialize the Django environment context FIRST
@@ -39,14 +40,14 @@ def run_business_rule_tests():
     print("\nExecuting Test 1: Evaluating Multi-Table Duplication Block...")
     
     # Clean old run leftovers safely
-    Booking.objects.filter(customer=customer_alice, booking_date="2026-11-15", booking_time="19:00:00").delete()
+    Booking.objects.filter(customer=customer_alice, booking_date=date.today() + timedelta(days=7), booking_time=time(19, 0)).delete()
     
     # Establish single baseline record
     Booking.objects.create(
         restaurant=rest_a,
         customer=customer_alice,
-        booking_date="2026-11-15",
-        booking_time="19:00:00",
+        booking_date=date.today() + timedelta(days=7),
+        booking_time=time(19, 0),
         guest_count=2,
         occasion="Anniversary",
         status="PENDING"
@@ -56,8 +57,8 @@ def run_business_rule_tests():
         duplicate_booking = Booking(
             restaurant=rest_a,
             customer=customer_alice,
-            booking_date="2026-11-15",
-            booking_time="19:00:00",
+            booking_date=date.today() + timedelta(days=7),
+            booking_time=time(19, 0),
             guest_count=2,
             occasion="Anniversary",
             status="PENDING"
@@ -75,8 +76,8 @@ def run_business_rule_tests():
         overload_booking = Booking(
             restaurant=rest_b,
             customer=customer_bob,
-            booking_date="2026-11-16",
-            booking_time="18:30:00",
+            booking_date=date.today() + timedelta(days=8),
+            booking_time=time(18, 30),
             guest_count=200,  # Verdant Kitchen only holds a max capacity of 60 guests!
             occasion="Massive Corporate Outing",
             status="PENDING"
@@ -101,22 +102,38 @@ def run_business_rule_tests():
         EmployeeRestaurant.objects.create(
             assignment_id="ASG_UNIQ_01",
             employee=oliver,
-            restaurant_name="Aura Dining",
-            restaurant_address="999 Queen St, Brisbane QLD 4000",
+            restaurant=rest_a,
             role="Line Cook"
         )
 
         illegal_assignment = EmployeeRestaurant(
             assignment_id="ASG_UNIQ_FAIL",
             employee=oliver,
-            restaurant_name="Verdant Kitchen",
-            restaurant_address="555 Edward St, Brisbane QLD 4000",
+            restaurant=rest_b,
             role="Sous Chef"
         )
         illegal_assignment.clean()
         print("❌ FAILED: The system allowed an independent staff member to register cross-location shifts.")
     except ValidationError as e:
         print(f"✅ SUCCESS: System safely blocked multi-branch assignment for single brand. Exception Error Message: '{e.messages}'")
+
+    # -----------------------------------------------------------------
+    # TEST 4: Outside Operating Hours Check
+    # -----------------------------------------------------------------
+    print("\nExecuting Test 4: Evaluating Outside Operating Hours Check...")
+    try:
+        early_booking = Booking(
+            restaurant=rest_a,
+            customer=customer_alice,
+            booking_date=date(2026, 12, 1),
+            booking_time=time(6, 0),
+            guest_count=2,
+            status="PENDING"
+        )
+        early_booking.clean()
+        print("❌ FAILED: Allowed booking outside opening hours.")
+    except ValidationError as e:
+        print(f"✅ SUCCESS: Blocked booking outside opening hours. Message: '{e.messages}'")
 
     print("\n🎉 Validation Verification Completed. System parameters are completely sound and secure!")
 
