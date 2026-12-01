@@ -74,7 +74,7 @@ Admin URL: https://onrender.comadmin/
   - `manage.py test restaurant_app` passed (4/4)
   - `test_constraints.py` passed (4/4)
 
-### Dec 1 (Operating Hours, Static Images, Branch Naming & Live Testing)
+### Dec 1 (Hours, Static Images, Branch Naming, UI Polish & Live Testing)
 
 - Updated restaurant operating hours in Neon PostgreSQL
   and synced `data/restaurants.csv` across all 5 locations:
@@ -92,6 +92,11 @@ Admin URL: https://onrender.comadmin/
   to local static assets in `restaurant_app/static/restaurant_app/images/`
   (`aura.jpg`, `bistro-albert.jpg`, `bistro-westend.jpg`,
   `rossi.jpg`, `verdant.jpg`) served via WhiteNoise
+- Upgraded UI layout & palette in `style.css` (`?v=4` in `base.html`):
+  - equalized all location card heights (`align-items: stretch`)
+    and aligned bottom CTA buttons (`margin-top: auto`)
+  - applied vibrant emerald (`#0f766e`) and warm amber (`#f59e0b`)
+    hospitality color scheme
 - Verified constraint tests still pass 4/4 with new hours
 - Completed 2 separate end-to-end live reservation tests
   on Render (`https://onrender.combook/`)
@@ -130,7 +135,7 @@ Admin URL: https://onrender.comadmin/
    Complete (console backend confirmation)
 
 5. Multi-location support
-   Complete (5 locations live; distinct branch names & hours)
+   Complete (5 locations live; distinct branch names, photos & hours)
 
 6. Booking & staffing validation
    Complete (4/4 constraint tests verified)
@@ -192,7 +197,6 @@ Admin URL: https://onrender.comadmin/
 - Unclosed `{% block %}` tag in `home.html` caused 500 error
   Fix: restored complete `home.html` with closing `{% endblock %}`
 - External Unsplash image URLs failed to load in browser
-  (and `curl` saved HTML error responses)
   Fix: replaced external URLs with 5 real local JPEG files
   in `restaurant_app/static/restaurant_app/images/`
 - 4 of 5 local images failed to display after upload because
@@ -203,6 +207,9 @@ Admin URL: https://onrender.comadmin/
   name on the homepage and booking dropdown
   Fix: renamed to `Bistro Central - Brisbane` and
   `Bistro Central - West End` in Neon and `data/restaurants.csv`
+- Restaurant cards had uneven heights due to `align-items: start`
+  Fix: updated `.cards` to `align-items: stretch` with Flexbox
+  column cards and `margin-top: auto` on `.button` (`style.css?v=4`)
 
 ---
 
