@@ -6,12 +6,13 @@ from pathlib import Path
 # =====================================================================
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-import os
-_env=BASE_DIR/".env"
+_env = BASE_DIR / ".env"
 if _env.exists():
- for _l in _env.read_text().splitlines():
-  if _l.strip() and not _l.strip().startswith("#") and "=" in _l:
-   _k,_v=_l.split("=",1); os.environ.setdefault(_k.strip(),_v.strip())
+    for _l in _env.read_text().splitlines():
+        if _l.strip() and not _l.strip().startswith("#") and "=" in _l:
+            _k, _v = _l.split("=", 1)
+            os.environ.setdefault(_k.strip(), _v.strip())
+
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-fallback')
 
 DEBUG = os.environ.get('DJANGO_DEBUG', '').lower() in ('1', 'true', 'yes')
@@ -81,6 +82,9 @@ DATABASES = {
         'PASSWORD': os.environ.get('DB_PASSWORD', 'password'),
         'HOST': os.environ.get('DB_HOST', '127.0.0.1'),
         'PORT': os.environ.get('DB_PORT', '5432'),
+        'OPTIONS': {
+            'sslmode': os.environ.get('DB_SSLMODE', 'prefer'),
+        },
     }
 }
 
