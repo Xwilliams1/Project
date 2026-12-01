@@ -2,7 +2,7 @@
 
 Stack: Django, PostgreSQL (Neon), Render, VS Code, GitHub
 Scope: Phase 1 MVP
-Last updated: Nov 30, 2026
+Last updated: Dec 1, 2026
 Live URL: https://onrender.com
 
 ---
@@ -47,7 +47,7 @@ Live URL: https://onrender.com
 - Confirmation email added (console backend)
 - Dev server runs, system check clean
 
-### Nov 30 (Deployment, Cloud Sync & Final Verification)
+### Nov 30 (Deployment, Cloud Sync & Automated Testing)
 
 - Pushed full project repo to GitHub (`Xwilliams1/Project`)
 - Configured production settings
@@ -64,19 +64,29 @@ Live URL: https://onrender.com
     to shared Neon database
   - applied migrations and seeded all 5 restaurants,
     staff, customers, allergies, and bookings
-- Configured distinct hours for Bistro Central branches
-  - 123 Albert St: 11:00 AM – 10:00 PM
-  - 45 Boundary St (West End): 12:00 PM – 11:00 PM
 - Enabled `rest_framework` in `INSTALLED_APPS`
   and updated `requirements.txt` (commit 9836fb4)
 - Updated `test_constraints.py` Test 4 to use a
   dynamic future date (`date.today() + timedelta(days=9)`)
-- Verified full automated test suite & constraints
+- Verified automated test suite & constraints
   - `manage.py check` passed (0 issues)
   - `manage.py test restaurant_app` passed (4/4)
-  - `test_constraints.py` passed (4/4, verifying
-    double-booking, capacity, brand-staffing, and
-    operating hours rules)
+  - `test_constraints.py` passed (4/4)
+
+### Dec 1 (Operating Hours Refinement & Live Production Testing)
+
+- Updated restaurant operating hours in Neon PostgreSQL
+  and synced `data/restaurants.csv` across all 5 locations:
+  - Bistro Central (123 Albert St): 11:00 AM – 10:00 PM
+  - Bistro Central (45 Boundary St): 11:00 AM – 10:00 PM
+  - Rossi Osteria (Breakfast & Brunch): 7:00 AM – 3:00 PM
+  - Verdant Kitchen (Breakfast & Brunch): 7:00 AM – 3:00 PM
+  - Aura Dining (Lunch to Dinner): 12:00 PM – 11:00 PM
+- Verified constraint tests still pass 4/4 with new hours
+- Completed 2 separate end-to-end live reservation tests
+  on Render (`https://onrender.combook/`)
+  - confirmed bookings created without errors and persisted
+    to Neon PostgreSQL
 
 ---
 
@@ -95,7 +105,7 @@ Live URL: https://onrender.com
 ## PROPOSAL DELIVERABLES (PHASE 1 STATUS)
 
 1. Guest booking & confirmation
-   Complete (live on Render)
+   Complete (live on Render; verified with live tests)
 
 2. Customer authentication (Sign In / Sign Up)
    Complete (live on Render)
@@ -107,7 +117,7 @@ Live URL: https://onrender.com
    Complete (console backend confirmation)
 
 5. Multi-location support
-   Complete (5 locations live; distinct branch hours)
+   Complete (5 locations live; tailored brunch, all-day & dinner hours)
 
 6. Booking & staffing validation
    Complete (4/4 constraint tests verified)
@@ -160,6 +170,13 @@ Live URL: https://onrender.com
   Fix: tests passed (4/4); use `--keepdb` when running
   against Neon
 
+### Dec 1
+
+- `data/restaurants.csv` lacked `opening_time`/`closing_time`
+  columns and only listed 3 of the 5 venues
+  Fix: updated `data/restaurants.csv` with all 5 venues
+  and matching brunch, all-day, and dinner hours
+
 ---
 
 ## DESIGN DECISIONS
@@ -175,8 +192,10 @@ Live URL: https://onrender.com
   be opted in
 - Confirmation page opens only in the browser that
   made the booking
-- 5 restaurants loaded (including 2 Bistro Central
-  branches with distinct addresses, capacities & hours)
+- 5 restaurants loaded with concept-specific hours
+  (matching hours for both Bistro Central branches,
+  breakfast/brunch hours for Rossi Osteria & Verdant
+  Kitchen, and lunch-to-dinner hours for Aura Dining)
 - Shared Neon PostgreSQL instance used across local
   VS Code and live Render
 
@@ -184,9 +203,7 @@ Live URL: https://onrender.com
 
 ## URLS
 
-- Live Production (Render URL):
- https://restaurant-reservation-app-ajqs.onrender.com/
-
+- Live Production (Render):
   https://onrender.com
 - Local Development (`python3 manage.py runserver`):
   - Home: `http://127.0.0`
