@@ -74,15 +74,24 @@ Admin URL: https://onrender.comadmin/
   - `manage.py test restaurant_app` passed (4/4)
   - `test_constraints.py` passed (4/4)
 
-### Dec 1 (Operating Hours, Live Testing & SuperAdmin Setup)
+### Dec 1 (Operating Hours, Static Images, Branch Naming & Live Testing)
 
 - Updated restaurant operating hours in Neon PostgreSQL
   and synced `data/restaurants.csv` across all 5 locations:
-  - Bistro Central (123 Albert St): 11:00 AM – 10:00 PM
-  - Bistro Central (45 Boundary St): 11:00 AM – 10:00 PM
+  - Bistro Central - Brisbane: 11:00 AM – 10:00 PM
+  - Bistro Central - West End: 11:00 AM – 10:00 PM
   - Rossi Osteria (Breakfast & Brunch): 7:00 AM – 3:00 PM
   - Verdant Kitchen (Breakfast & Brunch): 7:00 AM – 3:00 PM
   - Aura Dining (Lunch to Dinner): 12:00 PM – 11:00 PM
+- Differentiated the two Bistro Central branch names in Neon
+  PostgreSQL and `data/restaurants.csv` so guests can tell
+  them apart easily:
+  - `Bistro Central - Brisbane` (123 Albert St)
+  - `Bistro Central - West End` (45 Boundary St)
+- Migrated location card images from external Unsplash URLs
+  to local static assets in `restaurant_app/static/restaurant_app/images/`
+  (`aura.jpg`, `bistro-albert.jpg`, `bistro-westend.jpg`,
+  `rossi.jpg`, `verdant.jpg`) served via WhiteNoise
 - Verified constraint tests still pass 4/4 with new hours
 - Completed 2 separate end-to-end live reservation tests
   on Render (`https://onrender.combook/`)
@@ -90,6 +99,7 @@ Admin URL: https://onrender.comadmin/
     to Neon PostgreSQL
 - Created production SuperAdmin account (`adminXavier`)
   in Neon PostgreSQL for `/admin/` booking management
+- Added `staticfiles/` to `.gitignore`
 
 ---
 
@@ -120,7 +130,7 @@ Admin URL: https://onrender.comadmin/
    Complete (console backend confirmation)
 
 5. Multi-location support
-   Complete (5 locations live; tailored brunch, all-day & dinner hours)
+   Complete (5 locations live; distinct branch names & hours)
 
 6. Booking & staffing validation
    Complete (4/4 constraint tests verified)
@@ -179,6 +189,20 @@ Admin URL: https://onrender.comadmin/
   columns and only listed 3 of the 5 venues
   Fix: updated `data/restaurants.csv` with all 5 venues
   and matching brunch, all-day, and dinner hours
+- Unclosed `{% block %}` tag in `home.html` caused 500 error
+  Fix: restored complete `home.html` with closing `{% endblock %}`
+- External Unsplash image URLs failed to load in browser
+  (and `curl` saved HTML error responses)
+  Fix: replaced external URLs with 5 real local JPEG files
+  in `restaurant_app/static/restaurant_app/images/`
+- 4 of 5 local images failed to display after upload because
+  they had `.jpeg` extensions instead of `.jpg`
+  Fix: renamed `.jpeg` files to `.jpg` to match `home.html`
+  `{% static %}` paths
+- Both Bistro Central branches shared the exact same display
+  name on the homepage and booking dropdown
+  Fix: renamed to `Bistro Central - Brisbane` and
+  `Bistro Central - West End` in Neon and `data/restaurants.csv`
 
 ---
 
@@ -195,10 +219,13 @@ Admin URL: https://onrender.comadmin/
   be opted in
 - Confirmation page opens only in the browser that
   made the booking
-- 5 restaurants loaded with concept-specific hours
-  (matching hours for both Bistro Central branches,
-  breakfast/brunch hours for Rossi Osteria & Verdant
-  Kitchen, and lunch-to-dinner hours for Aura Dining)
+- 5 restaurants loaded with concept-specific hours and
+  distinct branch names (`Bistro Central - Brisbane` &
+  `Bistro Central - West End` 11:00 AM–10:00 PM;
+  `Rossi Osteria` & `Verdant Kitchen` 7:00 AM–3:00 PM;
+  `Aura Dining` 12:00 PM–11:00 PM)
+- Location card images bundled locally in static files
+  (served via WhiteNoise) instead of external image URLs
 - Shared Neon PostgreSQL instance used across local
   VS Code and live Render
 
