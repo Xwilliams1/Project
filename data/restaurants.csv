@@ -1,6 +1,6 @@
 restaurant_name,address,restaurant_group_id,phone,max_capacity_guests,opening_time,closing_time
-Bistro Central,"123 Albert St, Brisbane QLD 4000",RG001,+61732111111,120,11:00,22:00
-Bistro Central,"45 Boundary St, West End QLD 4101",RG001,+61732222222,85,11:00,22:00
+Bistro Central Brisbane,"123 Albert St, Brisbane QLD 4000",RG001,+61732111111,120,11:00,22:00
+Bistro Central West End,"45 Boundary St, West End QLD 4101",RG001,+61732222222,85,11:00,22:00
 Rossi Osteria,"88 Brunswick St, Fortitude Valley QLD 4006",RG002,+61733333333,60,07:00,15:00
 Verdant Kitchen,"555 Edward St, Brisbane QLD 4000",RG002,+61734444444,60,07:00,15:00
 Aura Dining,"999 Queen St, Brisbane QLD 4000",RG001,+61735555555,50,12:00,23:00
