@@ -1,4 +1,5 @@
 {% extends 'restaurant_app/base.html' %}
+{% load static %}
 {% block title %}TableCraft Dining{% endblock %}
 {% block hero %}
 <section class="hero">
@@ -16,15 +17,15 @@
     <article class="card">
       <div class="img-box">
         {% if "Osteria" in r.restaurant_name %}
-          <img src="https://unsplash.com" alt="{{ r.restaurant_name }}">
+          <img src="{% static 'restaurant_app/images/rossi.jpg' %}" alt="{{ r.restaurant_name }}">
         {% elif "West End" in r.address %}
-          <img src="https://unsplash.com" alt="{{ r.restaurant_name }}">
+          <img src="{% static 'restaurant_app/images/bistro-westend.jpg' %}" alt="{{ r.restaurant_name }}">
         {% elif "Aura" in r.restaurant_name %}
-          <img src="https://unsplash.com" alt="{{ r.restaurant_name }}">
+          <img src="{% static 'restaurant_app/images/aura.jpg' %}" alt="{{ r.restaurant_name }}">
         {% elif "Verdant" in r.restaurant_name %}
-          <img src="https://unsplash.com" alt="{{ r.restaurant_name }}">
+          <img src="{% static 'restaurant_app/images/verdant.jpg' %}" alt="{{ r.restaurant_name }}">
         {% else %}
-          <img src="https://unsplash.com" alt="{{ r.restaurant_name }}">
+          <img src="{% static 'restaurant_app/images/bistro-albert.jpg' %}" alt="{{ r.restaurant_name }}">
         {% endif %}
       </div>
       <div class="card-details">
