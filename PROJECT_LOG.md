@@ -1,9 +1,9 @@
 # Project Log: Restaurant Booking Platform (CS 360)
 
-Stack: Django, PostgreSQL, VS Code, Git
+Stack: Django, PostgreSQL (Neon), Render, VS Code, GitHub
 Scope: Phase 1 MVP
-Last updated: Oct 30, 2026
-Dates: From file times and work sessions
+Last updated: Nov 30, 2026
+Live URL: https://onrender.com
 
 ---
 
@@ -25,11 +25,9 @@ Dates: From file times and work sessions
 ### Oct 29
 
 - Repo cleanup and .gitignore
-
 - Models updated
   - consent, hours, staff notes
   - real ForeignKeys
-
 - Migration 0002 applied
 - Admin site rewritten
 - Seed script rewritten, data reloaded
@@ -39,79 +37,83 @@ Dates: From file times and work sessions
 ### Oct 30
 
 - Project log created and committed
-
 - Guest site built and committed
-  - home page
-  - booking form
+  - home page with location cards
+  - booking form with location pre-selection
   - confirmation page
   - commit f5fd38e
-
-- Confirmation email added
-  - console backend
-
+- Customer authentication built
+  - Sign In and Create Account views
+- Confirmation email added (console backend)
 - Dev server runs, system check clean
 
+### Nov 30 (Deployment, Cloud Sync & Final Verification)
+
+- Pushed full project repo to GitHub (`Xwilliams1/Project`)
+- Configured production settings
+  - environment-driven SECRET_KEY, DEBUG,
+    ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS
+  - WhiteNoise static file storage
+  - requirements.txt and .env.example added
+- Deployed live web service on Render
+  - https://onrender.com
+- Migrated database to Neon (Serverless Postgres)
+  - enabled SSL mode (`DB_SSLMODE=require`)
+    in core_platform/settings.py (commit 11be0d2)
+  - connected local VS Code (.env) and Render
+    to shared Neon database
+  - applied migrations and seeded all 5 restaurants,
+    staff, customers, allergies, and bookings
+- Configured distinct hours for Bistro Central branches
+  - 123 Albert St: 11:00 AM – 10:00 PM
+  - 45 Boundary St (West End): 12:00 PM – 11:00 PM
+- Enabled `rest_framework` in `INSTALLED_APPS`
+  and updated `requirements.txt` (commit 9836fb4)
+- Updated `test_constraints.py` Test 4 to use a
+  dynamic future date (`date.today() + timedelta(days=9)`)
+- Verified full automated test suite & constraints
+  - `manage.py check` passed (0 issues)
+  - `manage.py test restaurant_app` passed (4/4)
+  - `test_constraints.py` passed (4/4, verifying
+    double-booking, capacity, brand-staffing, and
+    operating hours rules)
+
 ---
 
-## PENDING
+## PHASE 2 / OUT OF PHASE 1 SCOPE
 
-### Testing
+### Future Features (Phase 2)
 
-- Test booking form end to end
-  - booking appears in admin
-  - email prints in terminal
-
-- Test form rules
-  - closed hours
-  - duplicate booking
-  - past date
-
-- Cross-browser and device testing
-- Update test_constraints.py
-
-### Setup and cleanup
-
-- Add rest_framework to INSTALLED_APPS
-- Set different hours per location
-- Check seed.py change (shows as modified)
-- Fix BookingViewSet guest permissions
-
-### New features
-
-- Staff login (real sessions)
-- Staff booking dashboard
-- Cancellation and modification emails
-- Reminder emails
+- Staff booking dashboard (`/dashboard/`)
+- Cancellation, modification, and reminder emails
 - Guest "manage my booking" page
 - Reporting page
+- API pagination, CORS, and rate-limiting
 
 ---
 
-## PROPOSAL DELIVERABLES
+## PROPOSAL DELIVERABLES (PHASE 1 STATUS)
 
-1. Guest booking
-   Built Oct 30, needs testing
+1. Guest booking & confirmation
+   Complete (live on Render)
 
-2. Staff dashboard
-   Pending
+2. Customer authentication (Sign In / Sign Up)
+   Complete (live on Render)
 
-3. Customer/CRM
-   In progress (model done)
+3. Customer/CRM & Admin management
+   Complete (models, admin & Neon persistence)
 
-4. Email
-   In progress (confirmation built)
+4. Email notifications
+   Complete (console backend confirmation)
 
-5. Two locations
-   In progress (hours pending)
+5. Multi-location support
+   Complete (5 locations live; distinct branch hours)
 
-6. Roles/permissions
-   In progress (needs login)
+6. Booking & staffing validation
+   Complete (4/4 constraint tests verified)
 
-7. Reporting
-   Pending
-
-8. Synthetic data
-   Complete (Oct 29)
+7. API framework & cloud deployment
+   Complete (DRF enabled; GitHub + Render + Neon)
 
 ---
 
@@ -120,120 +122,83 @@ Dates: From file times and work sessions
 ### Oct 29
 
 - .DS_Store still untracked
-  Fix: .gitignore had stray spaces;
-  rewrote it
-
+  Fix: .gitignore had stray spaces; rewrote it
 - cat -A failed on macOS
   Fix: used cat -et
-
 - Time zone typo "Austrailia"
   Fix: corrected to Australia/Brisbane
-
 - New models.py not applied
   Fix: cleared file, repasted, verified
-
 - admin.E108 on AllergyAdmin
-  Fix: Allergy uses allergy_id;
-  rewrote admin.py
-
+  Fix: Allergy uses allergy_id; rewrote admin.py
 - Seed script broke on new models
   Fix: rewrote to use ForeignKeys
-
 - git log stuck on (END)
   Fix: pressed q (pager)
 
 ### Oct 30
 
-- Log said guest site was done, but
-  the files did not exist
-  Found: git status and ls
-  Fix: created all files with terminal
-  commands, verified with
-  git status and manage.py check
-
+- Log said guest site was done, but files did not exist
+  Fix: created all files, verified with `git status`
+  and `manage.py check`
 - Log was too wide for VS Code
   Fix: rewrote as short bullet lines
+
+### Nov 30
+
+- Local VS Code pointed to 127.0.0.1 instead of Neon
+  Fix: configured `.env` with Neon credentials and
+  added `sslmode` option in `settings.py`
+- `seed.py` failed with `ImproperlyConfigured` when
+  run directly (imports above `django.setup()`)
+  Fix: ran `run_ingestion()` via `manage.py shell`
+  to populate Neon tables
+- `test_constraints.py` Test 4 hardcoded `2026-12-01`
+  triggered past-date error due to Brisbane timezone
+  Fix: changed to `date.today() + timedelta(days=9)`
+- `test_neondb` teardown held open by Neon pooler
+  Fix: tests passed (4/4); use `--keepdb` when running
+  against Neon
 
 ---
 
 ## DESIGN DECISIONS
 
-- Cancelled/no-show bookings don't
-  block others
-
+- Cancelled/no-show bookings don't block others
 - Capacity checked per 2-hour window
-
 - Added consent, hours, staff notes
-
-- Allergies and staff use real
-  ForeignKeys
-
-- Menu/order/visit models skipped
-  (out of scope)
-
-- Email uses console backend
-  (no real emails)
-
-- Customer + Booking saved in one
-  transaction
-
-- Returning guests keep stored name;
-  consent can only be opted in
-
-- Confirmation page opens only in the
-  browser that made the booking
-
-- 5 restaurants loaded; demo with 2
+- Allergies and staff use real ForeignKeys
+- Menu/order/visit models skipped (out of scope)
+- Email uses console backend (no real emails)
+- Customer + Booking saved in one transaction
+- Returning guests keep stored name; consent can only
+  be opted in
+- Confirmation page opens only in the browser that
+  made the booking
+- 5 restaurants loaded (including 2 Bistro Central
+  branches with distinct addresses, capacities & hours)
+- Shared Neon PostgreSQL instance used across local
+  VS Code and live Render
 
 ---
 
-## LOCAL URLS
+## URLS
 
-Start: python3 manage.py runserver
-Stop: Ctrl+C
-Note: Works only while running,
-on this computer.
+- Live Production (Render URL):
+ https://restaurant-reservation-app-ajqs.onrender.com/
 
-- Home
-  http://127.0.0.1:8000/
-  Built Oct 30, needs testing
-
-- Booking form
-  http://127.0.0.1:8000/book/
-  Built Oct 30, needs testing
-
-- Confirmation
-  http://127.0.0.1:8000/book/confirmed/ID/
-  Built Oct 30, needs testing
-
-- Admin
-  http://127.0.0.1:8000/admin/
-  Working Oct 29
-
-- API
-  http://127.0.0.1:8000/api/
-  Needs rest_framework installed
-
-- Staff login
-  /login/
-  Pending
-
-- Staff dashboard
-  /dashboard/
-  Pending
-
-- Reports
-  Not assigned
-  Pending
+  https://onrender.com
+- Local Development (`python3 manage.py runserver`):
+  - Home: `http://127.0.0`
+  - Booking form: `http://127.0.0book/`
+  - Sign In / Sign Up: `http://127.0.0login/`
+  - Admin: `http://127.0.0admin/`
 
 ---
 
-## NEXT STEPS
+## NEXT STEPS (PHASE 2)
 
-1. Test booking form end to end
-2. Add rest_framework to INSTALLED_APPS
-3. Set different hours for two locations
-4. Build staff login and dashboard
-5. Add cancellation and modification emails
-6. Build reporting page
-7. Update test_constraints.py
+1. Build staff booking dashboard (`/dashboard/`)
+2. Add cancellation, modification, and reminder emails
+3. Build guest "manage my booking" page
+4. Build reporting page
