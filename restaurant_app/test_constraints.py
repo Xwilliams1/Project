@@ -11,37 +11,54 @@ django.setup()
 # 2. Import your relational models AFTER the system engine has booted
 from restaurant_app.models import Booking, EmployeeRestaurant, Employee, Restaurant, Customer, RestaurantGroup
 
+
 def run_business_rule_tests():
     print("🔬 Initializing Backend Constraint Validation Verification Suites...")
 
     # Create distinct test groups to avoid collisions
-    group_chain, _ = RestaurantGroup.objects.get_or_create(restaurant_group_id="GRP_TEST_A", defaults={'group_name': "Test Chain Group", 'is_chain': True})
-    group_indie, _ = RestaurantGroup.objects.get_or_create(restaurant_group_id="GRP_TEST_B", defaults={'group_name': "Test Indie Group", 'is_chain': False})
-    
+    group_chain, _ = RestaurantGroup.objects.get_or_create(
+        restaurant_group_id="GRP_TEST_A",
+        defaults={'group_name': "Test Chain Group", 'is_chain': True}
+    )
+    group_indie, _ = RestaurantGroup.objects.get_or_create(
+        restaurant_group_id="GRP_TEST_B",
+        defaults={'group_name': "Test Indie Group", 'is_chain': False}
+    )
+
     # NEW UNIQUE NAMES & ADDRESSES: Prevents MultipleObjectsReturned crashes entirely
     rest_a, _ = Restaurant.objects.get_or_create(
-        restaurant_name="Aura Dining", 
+        restaurant_name="Aura Dining",
         address="999 Queen St, Brisbane QLD 4000",
         defaults={'max_capacity_guests': 50, 'restaurant_group': group_chain}
     )
     rest_b, _ = Restaurant.objects.get_or_create(
-        restaurant_name="Verdant Kitchen", 
+        restaurant_name="Verdant Kitchen",
         address="555 Edward St, Brisbane QLD 4000",
         defaults={'max_capacity_guests': 60, 'restaurant_group': group_indie}
     )
-    
+
     # Safe unique customer profiles
-    customer_alice, _ = Customer.objects.get_or_create(email="alice_unique@test.com", defaults={'first_name': "Alice", 'last_name': "Unique", 'phone': "+61411111111"})
-    customer_bob, _ = Customer.objects.get_or_create(email="bob_unique@test.com", defaults={'first_name': "Bob", 'last_name': "Unique", 'phone': "+61422222222"})
+    customer_alice, _ = Customer.objects.get_or_create(
+        email="alice_unique@test.com",
+        defaults={'first_name': "Alice", 'last_name': "Unique", 'phone': "+61411111111"}
+    )
+    customer_bob, _ = Customer.objects.get_or_create(
+        email="bob_unique@test.com",
+        defaults={'first_name': "Bob", 'last_name': "Unique", 'phone': "+61422222222"}
+    )
 
     # -----------------------------------------------------------------
     # TEST 1: Double-Booking Anti-Duplication Rule Verification
     # -----------------------------------------------------------------
     print("\nExecuting Test 1: Evaluating Multi-Table Duplication Block...")
-    
+
     # Clean old run leftovers safely
-    Booking.objects.filter(customer=customer_alice, booking_date=date.today() + timedelta(days=7), booking_time=time(19, 0)).delete()
-    
+    Booking.objects.filter(
+        customer=customer_alice,
+        booking_date=date.today() + timedelta(days=7),
+        booking_time=time(19, 0)
+    ).delete()
+
     # Establish single baseline record
     Booking.objects.create(
         restaurant=rest_a,
@@ -52,7 +69,7 @@ def run_business_rule_tests():
         occasion="Anniversary",
         status="PENDING"
     )
-    
+
     try:
         duplicate_booking = Booking(
             restaurant=rest_a,
@@ -96,9 +113,9 @@ def run_business_rule_tests():
             employee_id="EMP_UNIQUE_03",
             defaults={'restaurant_group': group_indie, 'first_name': "Oliver", 'last_name': "Unique", 'email': "oliver_unique@test.com"}
         )
-        
+
         EmployeeRestaurant.objects.filter(employee=oliver).delete()
-        
+
         EmployeeRestaurant.objects.create(
             assignment_id="ASG_UNIQ_01",
             employee=oliver,
@@ -125,7 +142,7 @@ def run_business_rule_tests():
         early_booking = Booking(
             restaurant=rest_a,
             customer=customer_alice,
-            booking_date=date(2026, 12, 1),
+            booking_date=date.today() + timedelta(days=9),
             booking_time=time(6, 0),
             guest_count=2,
             status="PENDING"
@@ -136,6 +153,7 @@ def run_business_rule_tests():
         print(f"✅ SUCCESS: Blocked booking outside opening hours. Message: '{e.messages}'")
 
     print("\n🎉 Validation Verification Completed. System parameters are completely sound and secure!")
+
 
 if __name__ == '__main__':
     run_business_rule_tests()
