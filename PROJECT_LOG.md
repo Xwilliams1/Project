@@ -4,6 +4,7 @@ Stack: Django, PostgreSQL (Neon), Render, VS Code, GitHub
 Scope: Phase 1 MVP
 Last updated: Dec 1, 2026
 Live URL: https://onrender.com
+Admin URL: https://onrender.comadmin/
 
 ---
 
@@ -73,7 +74,7 @@ Live URL: https://onrender.com
   - `manage.py test restaurant_app` passed (4/4)
   - `test_constraints.py` passed (4/4)
 
-### Dec 1 (Operating Hours Refinement & Live Production Testing)
+### Dec 1 (Operating Hours, Live Testing & SuperAdmin Setup)
 
 - Updated restaurant operating hours in Neon PostgreSQL
   and synced `data/restaurants.csv` across all 5 locations:
@@ -87,6 +88,8 @@ Live URL: https://onrender.com
   on Render (`https://onrender.combook/`)
   - confirmed bookings created without errors and persisted
     to Neon PostgreSQL
+- Created production SuperAdmin account (`adminXavier`)
+  in Neon PostgreSQL for `/admin/` booking management
 
 ---
 
@@ -111,7 +114,7 @@ Live URL: https://onrender.com
    Complete (live on Render)
 
 3. Customer/CRM & Admin management
-   Complete (models, admin & Neon persistence)
+   Complete (models, `/admin/` superuser & Neon persistence)
 
 4. Email notifications
    Complete (console backend confirmation)
@@ -204,7 +207,8 @@ Live URL: https://onrender.com
 ## URLS
 
 - Live Production (Render):
-  https://onrender.com
+  - Public Site: https://onrender.com
+  - Admin Back Office: https://onrender.comadmin/
 - Local Development (`python3 manage.py runserver`):
   - Home: `http://127.0.0`
   - Booking form: `http://127.0.0book/`
