@@ -32,7 +32,8 @@
         <h3>{{ r.restaurant_name }}</h3>
         <p class="muted">{{ r.address }}</p>
         {% if r.phone %}<p class="muted">{{ r.phone }}</p>{% endif %}
-        <p class="hours">Capacity: {{ r.max_capacity_guests }} &middot; {{ r.opening_time|time:"g:i A" }} &ndash; {{ r.closing_time|time:"g:i A" }}</p>
+        <p class="muted"><strong>Max Capacity:</strong> {{ r.max_capacity_guests }} guests</p>
+        <p class="hours">Hours: {{ r.opening_time|time:"g:i A" }} &ndash; {{ r.closing_time|time:"g:i A" }}</p>
         <a class="button" href="{% url 'book' %}?restaurant={{ r.id }}">Reserve Here</a>
       </div>
     </article>
