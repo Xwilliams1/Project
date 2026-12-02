@@ -89,6 +89,8 @@ body {
 }
 
 .hero .button {
+  display: inline-block;
+  width: auto;
   background: #f59e0b;
   color: #1e293b;
   padding: 12px 24px;
