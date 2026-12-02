@@ -76,34 +76,40 @@ Admin URL: https://onrender.comadmin/
 
 ### Dec 1 (Hours, Static Images, Branch Naming, UI Polish & Live Testing)
 
-- Updated restaurant operating hours in Neon PostgreSQL
-  and synced `data/restaurants.csv` across all 5 locations:
-  - Bistro Central - Brisbane: 11:00 AM – 10:00 PM
-  - Bistro Central - West End: 11:00 AM – 10:00 PM
-  - Rossi Osteria (Breakfast & Brunch): 7:00 AM – 3:00 PM
-  - Verdant Kitchen (Breakfast & Brunch): 7:00 AM – 3:00 PM
-  - Aura Dining (Lunch to Dinner): 12:00 PM – 11:00 PM
+- Updated restaurant operating hours & phone numbers in
+  Neon PostgreSQL and synced `data/restaurants.csv` across
+  all 5 locations:
+  - Bistro Central - Brisbane (`+61731111111`): 11:00 AM – 10:00 PM
+  - Bistro Central - West End (`+61732222222`): 11:00 AM – 10:00 PM
+  - Rossi Osteria (`+61733333333`, Breakfast & Brunch): 7:00 AM – 3:00 PM
+  - Verdant Kitchen (`+61734444444`, Breakfast & Brunch): 7:00 AM – 3:00 PM
+  - Aura Dining (`+61735555555`, Lunch to Dinner): 12:00 PM – 11:00 PM
 - Differentiated the two Bistro Central branch names in Neon
   PostgreSQL and `data/restaurants.csv` so guests can tell
-  them apart easily:
-  - `Bistro Central - Brisbane` (123 Albert St)
-  - `Bistro Central - West End` (45 Boundary St)
+  them apart easily (`Bistro Central - Brisbane` and
+  `Bistro Central - West End`)
 - Migrated location card images from external Unsplash URLs
   to local static assets in `restaurant_app/static/restaurant_app/images/`
   (`aura.jpg`, `bistro-albert.jpg`, `bistro-westend.jpg`,
   `rossi.jpg`, `verdant.jpg`) served via WhiteNoise
-- Upgraded UI layout, navigation & palette in `style.css` (`?v=5`),
-  `base.html`, and `home.html`:
-  - equalized all location card heights (`align-items: stretch`)
-    and aligned bottom CTA buttons (`margin-top: auto`)
+- Upgraded UI layout, navigation, booking UX & palette in
+  `style.css` (`?v=8`), `base.html`, `home.html`, `book.html`,
+  and `site_views.py`:
+  - equalized all location card heights (`align-items: stretch`),
+    centered images (`object-position: center`) and card details,
+    and aligned full-width bottom CTA buttons (`margin-top: auto`)
+  - separated **Max Capacity** and **Hours** onto distinct lines
+    on every location card
   - applied vibrant emerald (`#0f766e`) and warm amber (`#f59e0b`)
     hospitality color scheme and increased `.brand` font size (`1.85rem`)
   - simplified header navigation (`Homepage`, `Sign In`, `Create Account`)
     and updated hero heading/CTA to `Book a Reservation`
+  - added dynamic **Open Hours** badge and time-picker `min`/`max`
+    bounds on `/book/` plus large, highlighted validation error alerts (`.alert`)
 - Verified constraint tests still pass 4/4 with new hours
 - Completed 2 separate end-to-end live reservation tests
   on Render (`https://onrender.combook/`)
-  - confirmed bookings created without errors and persisted
+  - confirmed guest bookings created without errors and persisted
     to Neon PostgreSQL
 - Created production SuperAdmin account (`adminXavier`)
   in Neon PostgreSQL for `/admin/` booking management
@@ -138,10 +144,10 @@ Admin URL: https://onrender.comadmin/
    Complete (console backend confirmation)
 
 5. Multi-location support
-   Complete (5 locations live; distinct branch names, photos & hours)
+   Complete (5 locations live; distinct branch names, photos, phones & hours)
 
 6. Booking & staffing validation
-   Complete (4/4 constraint tests verified)
+   Complete (4/4 constraint tests verified; live Open Hours & highlighted alerts)
 
 7. API framework & cloud deployment
    Complete (DRF enabled; GitHub + Render + Neon)
@@ -210,9 +216,12 @@ Admin URL: https://onrender.comadmin/
   name on the homepage and booking dropdown
   Fix: renamed to `Bistro Central - Brisbane` and
   `Bistro Central - West End` in Neon and `data/restaurants.csv`
-- Restaurant cards had uneven heights due to `align-items: start`
-  Fix: updated `.cards` to `align-items: stretch` with Flexbox
-  column cards and `margin-top: auto` on `.button` (`style.css?v=5`)
+- `Aura Dining` and `Verdant Kitchen` lacked phone numbers in Neon
+  Fix: populated `+61734444444` and `+61735555555` in Neon
+- Restaurant cards had uneven heights and left-aligned text
+  Fix: updated `.cards` to `align-items: stretch`, centered
+  images and card details, and split Max Capacity and Hours
+  onto separate lines (`style.css?v=8`)
 - Top nav bar had duplicate booking link and unclear "Locations" label
   Fix: renamed `Locations` to `Homepage`, removed duplicate nav
   link, and updated hero CTA to `Book a Reservation`
