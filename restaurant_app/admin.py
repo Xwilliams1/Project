@@ -49,7 +49,7 @@ class EmployeeAdmin(admin.ModelAdmin):
 
 
 @admin.register(EmployeeRestaurant)
-class EmployeeRestaurantAdmin(admin.ModelAdmin):
+class EmployeeAdminAssignment(admin.ModelAdmin):
     # 'restaurant' replaces the old restaurant_name / restaurant_address text fields
     list_display = ('assignment_id', 'employee', 'restaurant', 'role')
     list_filter = ('restaurant', 'role')
@@ -76,6 +76,12 @@ class AllergyAdmin(admin.ModelAdmin):
 class BookingAdmin(admin.ModelAdmin):
     # Booking keeps the default 'id' primary key, so 'id' is valid here
     list_display = ('id', 'customer', 'restaurant', 'booking_date',
-                    'booking_time', 'guest_count', 'status')
-    list_filter = ('status', 'restaurant', 'booking_date')
-    search_fields = ('customer__last_name', 'customer__email', 'restaurant__restaurant_name')
+                    'booking_time', 'guest_count', 'short_notes', 'status')
+    list_filter = ('status', 'restaurant')
+    search_fields = ('customer__last_name', 'customer__email', 'restaurant__restaurant_name', 'customer_notes')
+
+    @admin.display(description='Notes')
+    def short_notes(self, obj):
+        if not obj.customer_notes:
+            return '—'
+        return obj.customer_notes[:40] + ('…' if len(obj.customer_notes) > 40 else '')

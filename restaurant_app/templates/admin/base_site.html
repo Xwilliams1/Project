@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+  #nav-sidebar {
+    width: 195px !important;
+    min-width: 195px !important;
+  }
+  #nav-sidebar .module th,
+  #nav-sidebar .module td {
+    padding: 6px 8px !important;
+    font-size: 0.82rem;
+  }
+  #changelist-filter {
+    width: 175px !important;
+    flex: 0 0 175px !important;
+  }
+  #changelist-filter h2,
+  #changelist-filter h3,
+  #changelist-filter li {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    font-size: 0.82rem;
+  }
+</style>
+{% endblock %}
