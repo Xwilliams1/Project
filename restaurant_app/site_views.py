@@ -170,9 +170,11 @@ def book(request):
         form = BookingForm(initial=initial)
 
     past_bookings = customer_profile.bookings.order_by('-booking_date', '-booking_time')[:5] if customer_profile else []
+    restaurants = Restaurant.objects.all()
     return render(request, 'restaurant_app/book.html', {
         'form': form,
         'past_bookings': past_bookings,
+        'restaurants': restaurants,
     })
 
 
