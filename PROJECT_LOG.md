@@ -74,7 +74,7 @@ Admin URL: https://onrender.comadmin/
   - `manage.py test restaurant_app` passed (4/4)
   - `test_constraints.py` passed (4/4)
 
-### Dec 1 (Hours, Static Images, Branch Naming, UI Polish & Live Testing)
+### Dec 1 (Hours, Static Images, Branch Naming, UI & Admin Polish)
 
 - Updated restaurant operating hours & phone numbers in
   Neon PostgreSQL and synced `data/restaurants.csv` across
@@ -92,8 +92,8 @@ Admin URL: https://onrender.comadmin/
   to local static assets in `restaurant_app/static/restaurant_app/images/`
   (`aura.jpg`, `bistro-albert.jpg`, `bistro-westend.jpg`,
   `rossi.jpg`, `verdant.jpg`) served via WhiteNoise
-- Upgraded UI layout, navigation, booking UX & palette in
-  `style.css` (`?v=8`), `base.html`, `home.html`, `book.html`,
+- Upgraded public UI layout, navigation, booking UX & palette in
+  `style.css` (`?v=9`), `base.html`, `home.html`, `book.html`,
   and `site_views.py`:
   - equalized all location card heights (`align-items: stretch`),
     centered images (`object-position: center`) and card details,
@@ -101,16 +101,21 @@ Admin URL: https://onrender.comadmin/
   - separated **Max Capacity** and **Hours** onto distinct lines
     on every location card
   - applied vibrant emerald (`#0f766e`) and warm amber (`#f59e0b`)
-    hospitality color scheme and increased `.brand` font size (`1.85rem`)
+    hospitality color scheme, increased `.brand` font size (`1.85rem`),
+    and kept `.hero .button` compact (`width: auto`)
   - simplified header navigation (`Homepage`, `Sign In`, `Create Account`)
     and updated hero heading/CTA to `Book a Reservation`
   - added dynamic **Open Hours** badge and time-picker `min`/`max`
     bounds on `/book/` plus large, highlighted validation error alerts (`.alert`)
+- Customized Django Admin back office (`admin.py` & `templates/admin/base_site.html`):
+  - added `Notes` (`short_notes`) column between `Guest Count` and `Status`
+    in `BookingAdmin` plus `customer_notes` search support
+  - narrowed left navigation sidebar and right filter sidebar for better
+    table readability
 - Verified constraint tests still pass 4/4 with new hours
-- Completed 2 separate end-to-end live reservation tests
-  on Render (`https://onrender.combook/`)
-  - confirmed guest bookings created without errors and persisted
-    to Neon PostgreSQL
+- Completed end-to-end live guest reservation tests on Render
+  (`https://onrender.combook/`)
+  and verified persistence in Neon PostgreSQL & `/admin/`
 - Created production SuperAdmin account (`adminXavier`)
   in Neon PostgreSQL for `/admin/` booking management
 - Added `staticfiles/` to `.gitignore`
@@ -138,7 +143,7 @@ Admin URL: https://onrender.comadmin/
    Complete (live on Render)
 
 3. Customer/CRM & Admin management
-   Complete (models, `/admin/` superuser & Neon persistence)
+   Complete (models, `/admin/` superuser, Notes column & Neon persistence)
 
 4. Email notifications
    Complete (console backend confirmation)
@@ -220,11 +225,14 @@ Admin URL: https://onrender.comadmin/
   Fix: populated `+61734444444` and `+61735555555` in Neon
 - Restaurant cards had uneven heights and left-aligned text
   Fix: updated `.cards` to `align-items: stretch`, centered
-  images and card details, and split Max Capacity and Hours
-  onto separate lines (`style.css?v=8`)
+  images and card details, split Max Capacity and Hours onto
+  separate lines, and set `.hero .button` to `width: auto` (`style.css?v=9`)
 - Top nav bar had duplicate booking link and unclear "Locations" label
   Fix: renamed `Locations` to `Homepage`, removed duplicate nav
   link, and updated hero CTA to `Book a Reservation`
+- Admin Bookings list lacked a visible guest notes column and had wide sidebars
+  Fix: added `short_notes` (`Notes`) to `BookingAdmin` in `admin.py` and
+  narrowed `#nav-sidebar` and `#changelist-filter` in `templates/admin/base_site.html`
 
 ---
 
