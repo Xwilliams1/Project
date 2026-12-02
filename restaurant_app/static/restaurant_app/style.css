@@ -149,6 +149,7 @@ body {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover;
+  object-position: center;
   display: block;
 }
 
@@ -156,6 +157,8 @@ body {
   padding: 20px 22px 24px;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   flex: 1;
 }
 
@@ -175,7 +178,7 @@ body {
   color: #0f766e;
   background: #f0fdfa;
   border: 1px solid #ccfbf1;
-  padding: 6px 10px;
+  padding: 6px 12px;
   border-radius: 6px;
   font-weight: 600;
   font-size: 0.88rem;
@@ -184,6 +187,7 @@ body {
 
 .button {
   display: block;
+  width: 100%;
   text-align: center;
   background: #0f766e;
   color: #ffffff;
@@ -197,6 +201,34 @@ body {
 
 .button:hover {
   background: #115e59;
+}
+
+.alert {
+  background: #fef2f2;
+  border: 2px solid #dc2626;
+  border-left: 6px solid #dc2626;
+  color: #991b1b;
+  padding: 16px 20px;
+  border-radius: 10px;
+  margin: 18px 0 22px;
+  font-size: 1.08rem;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.12);
+}
+
+.alert p {
+  margin: 0;
+}
+
+.hours-hint {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #0f766e;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 .site-footer {
