@@ -5,8 +5,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}TableCraft Dining{% endblock %}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link href="https://googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'restaurant_app/style.css' %}?v=4">
 </head>
 <body>
@@ -14,8 +14,7 @@
     <div class="nav-inner">
       <a class="brand" href="{% url 'home' %}">TableCraft Dining</a>
       <nav class="nav-links">
-        <a href="{% url 'home' %}">Locations</a>
-        <a href="{% url 'book' %}">Reserve a Table</a>
+        <a href="{% url 'home' %}">Homepage</a>
         {% if user.is_authenticated %}
           <span class="nav-user">Hi, {{ user.first_name|default:user.username }}</span>
           <a href="{% url 'logout' %}" class="btn-outline">Sign Out</a>
