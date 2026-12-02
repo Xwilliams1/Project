@@ -92,11 +92,14 @@ Admin URL: https://onrender.comadmin/
   to local static assets in `restaurant_app/static/restaurant_app/images/`
   (`aura.jpg`, `bistro-albert.jpg`, `bistro-westend.jpg`,
   `rossi.jpg`, `verdant.jpg`) served via WhiteNoise
-- Upgraded UI layout & palette in `style.css` (`?v=4` in `base.html`):
+- Upgraded UI layout, navigation & palette in `style.css` (`?v=5`),
+  `base.html`, and `home.html`:
   - equalized all location card heights (`align-items: stretch`)
     and aligned bottom CTA buttons (`margin-top: auto`)
   - applied vibrant emerald (`#0f766e`) and warm amber (`#f59e0b`)
-    hospitality color scheme
+    hospitality color scheme and increased `.brand` font size (`1.85rem`)
+  - simplified header navigation (`Homepage`, `Sign In`, `Create Account`)
+    and updated hero heading/CTA to `Book a Reservation`
 - Verified constraint tests still pass 4/4 with new hours
 - Completed 2 separate end-to-end live reservation tests
   on Render (`https://onrender.combook/`)
@@ -209,21 +212,24 @@ Admin URL: https://onrender.comadmin/
   `Bistro Central - West End` in Neon and `data/restaurants.csv`
 - Restaurant cards had uneven heights due to `align-items: start`
   Fix: updated `.cards` to `align-items: stretch` with Flexbox
-  column cards and `margin-top: auto` on `.button` (`style.css?v=4`)
+  column cards and `margin-top: auto` on `.button` (`style.css?v=5`)
+- Top nav bar had duplicate booking link and unclear "Locations" label
+  Fix: renamed `Locations` to `Homepage`, removed duplicate nav
+  link, and updated hero CTA to `Book a Reservation`
 
 ---
 
 ## DESIGN DECISIONS
 
 - Cancelled/no-show bookings don't block others
-- Capacity checked per 2-hour window
+- Capacity checked per 2-hour window by party headcount (`guest_count`)
 - Added consent, hours, staff notes
 - Allergies and staff use real ForeignKeys
 - Menu/order/visit models skipped (out of scope)
 - Email uses console backend (no real emails)
 - Customer + Booking saved in one transaction
-- Returning guests keep stored name; consent can only
-  be opted in
+- Guests can reserve directly without creating an account;
+  returning registered guests get pre-filled profiles & history
 - Confirmation page opens only in the browser that
   made the booking
 - 5 restaurants loaded with concept-specific hours and
